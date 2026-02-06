@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Script Demon</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+
+<style>
+body {
+  margin:0;
+  font-family:'Roboto',sans-serif;
+  background:#0b0b0b;
+  color:white;
+  overflow-x:hidden;
+}
+
+/* NAV */
+nav {
+  position:fixed;
+  top:0;
+  width:100%;
+  background:#111;
+  display:flex;
+  justify-content:center;
+  gap:14px;
+  padding:15px;
+  z-index:100;
+}
+nav button {
+  background:none;
+  border:none;
+  color:white;
+  cursor:pointer;
+  padding:8px 16px;
+  border-radius:10px;
+  font-size:1rem;
+  transition:.3s;
+}
+nav button:hover,
+nav button.active {
+  background:#ff3d3d;
+  box-shadow:0 0 15px #ff3d3d;
+}
+
+/* SECTIONS */
+section {
+  max-width:1000px;
+  margin:120px auto 60px;
+  text-align:center;
+  display:none;
+  padding:0 20px;
+}
+section.active { display:block; }
+
+/* BANNER */
+#banner {
+  font-size:3rem;
+  font-weight:700;
+  padding:60px 20px;
+  background:linear-gradient(-45deg,#ff3d3d,#ff6a6a,#7a0000,#ff3d3d);
+  background-size:400% 400%;
+  animation:grad 12s ease infinite;
+  border-radius:20px;
+  box-shadow:0 0 40px rgba(255,61,61,.4);
+}
+@keyframes grad {
+  0%{background-position:0% 50%}
+  50%{background-position:100% 50%}
+  100%{background-position:0% 50%}
+}
+
+/* PARTICLES */
+#particles-js {
+  position:fixed;
+  width:100%;
+  height:100%;
+  z-index:-1;
+}
+
+/* CARDS */
+.card {
+  background:rgba(0,0,0,.55);
+  border:1px solid #ff3d3d;
+  border-radius:18px;
+  padding:25px;
+  margin:25px auto;
+  max-width:700px;
+  box-shadow:0 0 25px rgba(255,61,61,.3);
+}
+
+/* SCRIPT BOX */
+pre {
+  background:#090909;
+  padding:15px;
+  border-radius:12px;
+  color:#ffb3b3;
+  text-align:left;
+  overflow-x:auto;
+}
+
+/* BUTTONS */
+button, .btn {
+  background:#ff3d3d;
+  color:white;
+  padding:12px 22px;
+  border-radius:14px;
+  border:none;
+  font-weight:700;
+  cursor:pointer;
+  text-decoration:none;
+  display:inline-block;
+  margin:10px;
+  transition:.3s;
+}
+button:hover, .btn:hover {
+  transform:scale(1.08);
+  box-shadow:0 0 25px #ff3d3d;
+}
+
+/* ANNOUNCEMENTS */
+.announce {
+  text-align:left;
+}
+.tag {
+  padding:4px 10px;
+  border-radius:8px;
+  font-size:.75rem;
+  font-weight:bold;
+}
+.new { background:#ff3d3d; }
+.update { background:#ffaa00; }
+
+/* AI */
+#ai-box {
+  background:#111;
+  padding:20px;
+  border-radius:16px;
+  max-width:600px;
+  margin:0 auto;
+}
+#ai-output {
+  background:#000;
+  padding:15px;
+  border-radius:10px;
+  min-height:60px;
+  margin-bottom:10px;
+}
+#ai-input {
+  width:70%;
+  padding:10px;
+  border-radius:10px;
+  border:none;
+}
+
+/* CHAT BUBBLES */
+.chat {
+  display:inline-block;
+  background:rgba(255,61,61,.6);
+  padding:10px 16px;
+  border-radius:22px;
+  margin:6px;
+  animation:float 3s ease-in-out infinite;
+}
+@keyframes float {
+  0%{transform:translateY(0)}
+  50%{transform:translateY(-6px)}
+  100%{transform:translateY(0)}
+}
+
+/* DISCORD FLOAT */
+#discord-btn {
+  position:fixed;
+  bottom:25px;
+  right:25px;
+  width:75px;
+  height:75px;
+  border-radius:50%;
+  background:url("https://cdn-icons-png.flaticon.com/512/2111/2111370.png") center/cover;
+  box-shadow:0 0 30px #5865F2;
+  cursor:pointer;
+}
+
+footer {
+  opacity:.4;
+  margin:40px 0;
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <button class="tab-btn active" data-tab="home">Home</button>
+  <button class="tab-btn" data-tab="scripts">Scripts</button>
+  <button class="tab-btn" data-tab="announcements">Announcements</button>
+  <button class="tab-btn" data-tab="ai">AI</button>
+  <button class="tab-btn" data-tab="social">Social</button>
+  <button class="tab-btn" data-tab="credits">Credits</button>
+</nav>
+
+<div id="particles-js"></div>
+
+<!-- HOME -->
+<section id="home" class="active">
+  <div id="banner">🔥 SCRIPT DEMON 🔥</div>
+  <p>No paste. No mercy. Only results.</p>
+  <div>
+    <span class="chat">Fast ⚡</span>
+    <span class="chat">Clean 🧼</span>
+    <span class="chat">Community 💬</span>
+  </div>
+</section>
+
+<!-- SCRIPTS -->
+<section id="scripts">
+  <h1>🔥 Scripts</h1>
+  <p id="version"></p>
+
+  <div class="card">
+    <h3>Script Demon v1</h3>
+    <p><b>Author:</b> lxxi</p>
+    <pre>loadstring(game:HttpGet("https://pastebin.com/raw/7u6vAwB6"))();</pre>
+    <button onclick="copyText('https://pastebin.com/raw/7u6vAwB6')">Copy Link</button>
+  </div>
+</section>
+
+<!-- ANNOUNCEMENTS -->
+<section id="announcements">
+  <h1>📢 Announcements</h1>
+
+  <div class="card announce">
+    <span class="tag new">NEW</span>
+    <h3>Script Demon v1 Released</h3>
+    <p>Optimized and cleaned.</p>
+    <small>— lxxi</small>
+  </div>
+
+  <div class="card announce">
+    <span class="tag update">UPDATE</span>
+    <h3>Website Upgrade</h3>
+    <p>AI, announcements, auto version added.</p>
+  </div>
+</section>
+
+<!-- AI -->
+<section id="ai">
+  <h1>🤖 Script Demon AI</h1>
+  <div id="ai-box">
+    <div id="ai-output">👹 I am Script Demon AI.</div>
+    <input id="ai-input" placeholder="Ask something..." />
+    <button onclick="askAI()">Ask</button>
+  </div>
+</section>
+
+<!-- SOCIAL -->
+<section id="social">
+  <h1>🌐 Social</h1>
+  <a class="btn" href="https://discord.gg/Fc6cUFF4e9" target="_blank">Discord</a>
+  <a class="btn" href="https://www.youtube.com/@nooblosbro" target="_blank">YouTube</a>
+  <p id="member-count">Loading members...</p>
+</section>
+
+<!-- CREDITS -->
+<section id="credits">
+  <h1>🩸 Credits</h1>
+  <p>Lxxi · Zen · Buff · Noob · Sin · Cash</p>
+</section>
+
+<div id="discord-btn" onclick="window.open('https://discord.gg/Fc6cUFF4e9')"></div>
+
+<footer>© Script Demon</footer>
+
+<script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+
+<script>
+particlesJS("particles-js",{
+  particles:{
+    number:{value:80},
+    color:{value:"#ff3d3d"},
+    size:{value:3},
+    line_linked:{enable:true,color:"#ff3d3d",opacity:.3},
+    move:{speed:2}
+  }
+});
+
+/* Tabs */
+document.querySelectorAll(".tab-btn").forEach(btn=>{
+  btn.onclick=()=>{
+    document.querySelectorAll(".tab-btn").forEach(b=>b.classList.remove("active"));
+    document.querySelectorAll("section").forEach(s=>s.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById(btn.dataset.tab).classList.add("active");
+  };
+});
+
+/* Auto Version */
+let major=1, minor=0;
+minor++;
+document.getElementById("version").textContent=`Current Version: v${major}.${minor}`;
+
+/* Copy */
+function copyText(t){
+  navigator.clipboard.writeText(t);
+  alert("Copied!");
+}
+
+/* AI */
+function askAI(){
+  const q=document.getElementById("ai-input").value.toLowerCase();
+  let r="👹 I don’t know yet.";
+  if(q.includes("script")) r="🔥 Check the Scripts tab.";
+  else if(q.includes("version")) r="📦 Version auto‑generated.";
+  else if(q.includes("discord")) r="💬 Join the Discord.";
+  else if(q.includes("hello")) r="👋 Welcome.";
+  document.getElementById("ai-output").textContent=r;
+}
+
+/* Discord Count */
+async function fetchMembers(){
+  try{
+    const r=await fetch("https://discord.com/api/guilds/1425702729589850184/widget.json");
+    const d=await r.json();
+    document.getElementById("member-count").textContent=
+      "Members Online: "+d.presence_count;
+  }catch{}
+}
+fetchMembers();
+setInterval(fetchMembers,60000);
+</script>
+
+</body>
+</html>
