@@ -1,0 +1,212 @@
+--================ SERVICES =================
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local player = Players.LocalPlayer
+
+--================ SETTINGS =================
+local SETTINGS = {
+    CoinFarm = true,
+    Fly = true,
+    FlySpeed = 40,
+    KillAll = false
+}
+
+local BAG_LIMIT = 40
+local VOID_HEIGHT = 50
+
+--================ STATE =================
+local character, hrp, humanoid
+local FlyBV, FlyBG
+local collectingCoins = {}
+
+--================ FORCE R6 =================
+local function forceR6(char)
+    local hum = char:WaitForChild("Humanoid")
+    if hum.RigType ~= Enum.HumanoidRigType.R6 then
+        hum:ChangeState(Enum.HumanoidStateType.Physics)
+        hum.RigType = Enum.HumanoidRigType.R6
+    end
+end
+
+--================ FLY SYSTEM =================
+local function enableFly()
+    if not hrp then return end
+    if FlyBV then FlyBV:Destroy() FlyBV=nil end
+    if FlyBG then FlyBG:Destroy() FlyBG=nil end
+
+    FlyBV = Instance.new("BodyVelocity")
+    FlyBV.MaxForce = Vector3.new(9e9,9e9,9e9)
+    FlyBV.Velocity = Vector3.zero
+    FlyBV.Parent = hrp
+
+    FlyBG = Instance.new("BodyGyro")
+    FlyBG.MaxTorque = Vector3.new(9e9,9e9,9e9)
+    FlyBG.CFrame = hrp.CFrame
+    FlyBG.Parent = hrp
+end
+
+--================ CHARACTER BIND =================
+local function bindChar(char)
+    character = char
+    hrp = char:WaitForChild("HumanoidRootPart")
+    humanoid = char:WaitForChild("Humanoid")
+    forceR6(char)
+    enableFly()
+end
+
+player.CharacterAdded:Connect(bindChar)
+if player.Character then bindChar(player.Character) end
+
+--================ COIN FUNCTIONS =================
+local function getBagAmount()
+    local gui = player.PlayerGui:FindFirstChild("BagUI")
+    if gui then
+        local label = gui:FindFirstChild("CoinsLabel")
+        if label and label:IsA("TextLabel") then
+            return tonumber(label.Text) or 0
+        end
+    end
+    return 0
+end
+
+local function getAllCoins()
+    local coins = {}
+    for _, obj in ipairs(workspace:GetDescendants()) do
+        if obj:IsA("BasePart") and obj.Name:lower():find("coin") and obj.Parent then
+            table.insert(coins, obj)
+        end
+    end
+    return coins
+end
+
+--================ FLY TO COIN =================
+local function flyToCoin(coin)
+    if not hrp or not coin or not coin.Parent or not SETTINGS.Fly then return end
+
+    -- Fly under the coin
+    local underPos = Vector3.new(coin.Position.X, coin.Position.Y - 20, coin.Position.Z)
+    while (underPos - hrp.Position).Magnitude > 1 do
+        if not SETTINGS.Fly then break end
+        FlyBV.Velocity = (underPos - hrp.Position).Unit * SETTINGS.FlySpeed
+        FlyBG.CFrame = CFrame.new(hrp.Position, underPos)
+        task.wait(0.03)
+    end
+
+    -- Fly slightly above coin to collect
+    local collectPos = Vector3.new(coin.Position.X, coin.Position.Y + 2, coin.Position.Z)
+    while (collectPos - hrp.Position).Magnitude > 1 do
+        if not SETTINGS.Fly then break end
+        FlyBV.Velocity = (collectPos - hrp.Position).Unit * SETTINGS.FlySpeed
+        FlyBG.CFrame = CFrame.new(hrp.Position, collectPos)
+        task.wait(0.03)
+    end
+    FlyBV.Velocity = Vector3.zero
+    task.wait(0.05) -- collect coin
+
+    -- Fly back under coin
+    local backPos = Vector3.new(coin.Position.X, coin.Position.Y - 20, coin.Position.Z)
+    while (backPos - hrp.Position).Magnitude > 1 do
+        if not SETTINGS.Fly then break end
+        FlyBV.Velocity = (backPos - hrp.Position).Unit * SETTINGS.FlySpeed
+        FlyBG.CFrame = CFrame.new(hrp.Position, backPos)
+        task.wait(0.03)
+    end
+    FlyBV.Velocity = Vector3.zero
+end
+
+--================ FREEZE + NO GHOST =================
+RunService.Stepped:Connect(function()
+    if character and hrp and humanoid then
+        humanoid.PlatformStand = SETTINGS.CoinFarm
+        for _,v in ipairs(character:GetDescendants()) do
+            if v:IsA("BasePart") then
+                v.CanCollide = false
+                v.Transparency = 0
+            end
+        end
+    end
+end)
+
+--================ AUTO FARM LOOP =================
+task.spawn(function()
+    while true do
+        task.wait(0.03)
+        if not hrp or not humanoid or not SETTINGS.CoinFarm then continue end
+
+        local bagAmount = getBagAmount()
+        if bagAmount >= BAG_LIMIT then
+            FlyBV.Velocity = Vector3.new(0, SETTINGS.FlySpeed, 0)
+            repeat task.wait(0.1) until getBagAmount() < BAG_LIMIT
+            FlyBV.Velocity = Vector3.zero
+            continue
+        end
+
+        local coins = getAllCoins()
+        table.sort(coins, function(a,b)
+            return (a.Position - hrp.Position).Magnitude < (b.Position - hrp.Position).Magnitude
+        end)
+
+        for _, coin in ipairs(coins) do
+            if coin and coin.Parent and not collectingCoins[coin] then
+                collectingCoins[coin] = true
+                flyToCoin(coin)
+                collectingCoins[coin] = nil
+            end
+        end
+    end
+end)
+
+--================ GUI =================
+local gui = Instance.new("ScreenGui")
+gui.Parent = player.PlayerGui
+gui.ResetOnSpawn = false
+
+local frame = Instance.new("Frame", gui)
+frame.Size = UDim2.fromScale(0.18,0.28)
+frame.Position = UDim2.fromScale(0.01,0.1)
+frame.BackgroundColor3 = Color3.fromRGB(18,18,18)
+frame.Active = true
+frame.Draggable = true
+Instance.new("UICorner", frame).CornerRadius = UDim.new(0,10)
+
+local layout = Instance.new("UIListLayout", frame)
+layout.Padding = UDim.new(0,5)
+layout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+
+local function addToggle(name, callback)
+    local btn = Instance.new("TextButton", frame)
+    btn.Size = UDim2.fromScale(0.9,0.1)
+    btn.BackgroundColor3 = Color3.fromRGB(40,40,40)
+    btn.Font = Enum.Font.GothamBold
+    btn.TextSize = 14
+    btn.TextColor3 = Color3.new(1,1,1)
+    Instance.new("UICorner", btn)
+
+    local key = name:gsub(" ","")
+    local state = SETTINGS[key] or false
+    btn.Text = name..": "..(state and "ON" or "OFF")
+
+    btn.MouseButton1Click:Connect(function()
+        state = not state
+        btn.Text = name..": "..(state and "ON" or "OFF")
+        SETTINGS[key] = state
+        callback(state)
+    end)
+end
+
+addToggle("Coin Farm", function(v) SETTINGS.CoinFarm=v end)
+addToggle("Fly", function(v) SETTINGS.Fly=v end)
+addToggle("Kill All", function(v) SETTINGS.KillAll=v end)
+
+local roleLabel = Instance.new("TextLabel", frame)
+roleLabel.Size = UDim2.fromScale(0.9,0.08)
+roleLabel.BackgroundTransparency = 1
+roleLabel.Font = Enum.Font.GothamBold
+roleLabel.TextSize = 14
+
+task.spawn(function()
+    while true do
+        task.wait(0.4)
+        roleLabel.Text = "Role: "..(player.Backpack:FindFirstChild("Knife") and "Murderer" or "Innocent")
+    end
+end)
